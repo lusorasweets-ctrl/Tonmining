@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mining Game Pro</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .mining-section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .mining-rate {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .mining-btn {
+            background: linear-gradient(135deg, #00d2ff 0%, #3a47d5 100%);
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            margin: 5px;
+        }
+
+        .mining-btn:active {
+            transform: scale(0.95);
+        }
+
+        .mining-btn.active {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 15px;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 10px 15px;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-tab.active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .box-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .box-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .box-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .box-item.rare { border-color: #4ade80; }
+        .box-item.epic { border-color: #a855f7; }
+        .box-item.legend { border-color: #fbbf24; }
+
+        .box-icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+
+        .box-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .box-bonus {
+            font-size: 11px;
+            color: #ffd700;
+        }
+
+        .box-cost {
+            margin-top: 8px;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .payment-options {
+            display: grid;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .pay-btn {
+            padding: 12px;
+            background: linear-gradient(135deg, #0088cc 0%, #00c6ff 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .pay-btn.gold {
+            background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+        }
+
+        .hammer-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .hammer-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hammer-info {
+            flex: 1;
+        }
+
+        .hammer-icon {
+            font-size: 32px;
+            margin-right: 15px;
+        }
+
+        .hammer-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .hammer-rate {
+            color: #ffd700;
+            font-size: 14px;
+        }
+
+        .hammer-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-equip {
+            background: linear-gradient(135deg, #00d2ff 0%, #3a47d5 100%);
+        }
+
+        .btn-sell {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-equipped {
+            background: #4ade80;
+        }
+
+        .leaderboard {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .rank {
+            font-size: 24px;
+            font-weight: bold;
+            width: 40px;
+        }
+
+        .user-info {
+            flex: 1;
+            margin-left: 15px;
+        }
+
+        .withdraw-section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .admin-panel {
+            background: rgba(255, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px solid rgba(255, 0, 0, 0.5);
+        }
+
+        .admin-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+
+        .user-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-danger {
+            padding: 8px 15px;
+            background: #ef4444;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .reward-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .timer {
+            font-size: 18px;
+            color: #ffd700;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d2ff 0%, #3a47d5 100%);
+            transition: width 0.3s;
+        }
+
+        .daily-bonus {
+            background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .daily-bonus:hover {
+            transform: scale(1.05);
+        }
+
+        .hammer-daily-earnings {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⛏️ Mining Game Pro</h1>
+            <p id="userWelcome">Xoş gəldiniz!</p>
+        </div>
+
+        <div id="dailyBonusCard" class="daily-bonus" onclick="claimDailyBonus()">
+            <h3>🎁 Gündəlik Bonus</h3>
+            <p>Hər gün daxil ol və bonus qazan!</p>
+            <p id="dailyBonusText" style="font-size: 24px; font-weight: bold; margin-top: 10px;">0.001 💰</p>
+        </div>
+
+        <div class="balance-card">
+            <div class="balance-label">💰 Balans</div>
+            <div class="balance-amount" id="goldBalance">0.00000</div>
+            <div class="balance-label" style="margin-top: 15px;">💵 AZN</div>
+            <div class="balance-amount" style="font-size: 24px;" id="aznBalance">0.00</div>
+            
+            <div class="stats-row">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalEarned">0.000</div>
+                    <div class="stat-label">Ümumi Qazanc</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="hammerCount">0</div>
+                    <div class="stat-label">Çəkiclərim</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="dailyHammerEarning">0.00000</div>
+                    <div class="stat-label">Günlük Çəkic</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mining-section">
+            <div class="mining-rate">⚡ Sürət: <span id="miningRate">0.00010</span>/ay</div>
+            <button class="mining-btn" id="miningBtn" onclick="toggleMining()">Mining Başla</button>
+            <div class="timer" id="miningTimer"></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="miningProgress"></div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('boxes')">📦 Qutular</button>
+            <button class="nav-tab" onclick="showTab('hammers')">🔨 Çəkiclərim</button>
+            <button class="nav-tab" onclick="showTab('withdraw')">🏦 Çıxarış</button>
+            <button class="nav-tab" onclick="showTab('leaderboard')">🏆 Liderlik</button>
+            <button class="nav-tab" id="adminTab" style="display:none;" onclick="showTab('admin')">⚙️ Admin</button>
+        </div>
+
+        <div id="boxesTab" class="tab-content active">
+            <div class="box-grid">
+                <div class="box-item rare" onclick="showBoxPayment('rare')">
+                    <div class="box-icon">📦</div>
+                    <div class="box-name">Rare Qutu</div>
+                    <div class="box-bonus">Çəkiclər: 0.00001-0.00004/gün</div>
+                    <div class="box-cost">💎 0.015 TON</div>
+                </div>
+                <div class="box-item epic" onclick="showBoxPayment('epic')">
+                    <div class="box-icon">🎁</div>
+                    <div class="box-name">Epic Qutu</div>
+                    <div class="box-bonus">Çəkiclər: 0.00006-0.00009/gün</div>
+                    <div class="box-cost">💎 0.1 TON</div>
+                </div>
+                <div class="box-item legend" onclick="showBoxPayment('legend')">
+                    <div class="box-icon">💎</div>
+                    <div class="box-name">Legend Qutu</div>
+                    <div class="box-bonus">Çəkiclər: 0.0001-0.0005/gün</div>
+                    <div class="box-cost">💎 0.5 TON</div>
+                </div>
+                <div class="box-item" style="border-color: #00ffff;" onclick="showBoxPayment('mystery')">
+                    <div class="box-icon">🎰</div>
+                    <div class="box-name">Mystery Qutu</div>
+                    <div class="box-bonus">Çəkic: 0.000005/gün</div>
+                    <div class="box-cost">💰 0.05 Qızıl</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="hammersTab" class="tab-content">
+            <div class="hammer-daily-earnings">
+                <h3>💰 Günlük Qazanc</h3>
+                <p style="font-size: 28px; font-weight: bold; color: #ffd700; margin-top: 10px;">
+                    <span id="totalDailyRate">0.00000</span> qızıl/gün
+                </p>
+                <button class="btn-primary" style="margin-top: 15px;" onclick="collectDailyHammer()">
+                    🔨 Gündəlik Toplaşdır
+                </button>
+            </div>
+            <div class="hammer-list" id="hammerList"></div>
+        </div>
+
+        <div id="withdrawTab" class="tab-content">
+            <div class="withdraw-section">
+                <h3 style="margin-bottom: 20px;">🏦 Pul Çıxarışı</h3>
+                <p style="margin-bottom: 15px;">Minimum: 3 AZN</p>
+                <div class="input-group">
+                    <label>Məbləğ (AZN)</label>
+                    <input type="number" id="withdrawAmount" placeholder="3.00" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Bank Kartı (16 rəqəm)</label>
+                    <input type="text" id="cardNumber" placeholder="1234567890123456" maxlength="16">
+                </div>
+                <button class="btn-primary" onclick="requestWithdraw()">Çıxarış Et</button>
+                
+                <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                    <h4 style="margin-bottom: 10px;">Son Çıxarışlar</h4>
+                    <div id="withdrawHistory"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="leaderboardTab" class="tab-content">
+            <div class="leaderboard">
+                <h3 style="margin-bottom: 20px; text-align: center;">🏆 Liderlik Lövhəsi</h3>
+                <div id="leaderboardList"></div>
+            </div>
+        </div>
+
+        <div id="adminTab" class="tab-content">
+            <div class="admin-panel">
+                <div class="admin-title">⚙️ Admin Panel</div>
+                
+                <h4 style="margin-bottom: 15px;">📬 Çıxarış Sorğuları</h4>
+                <div id="withdrawRequests" style="max-height: 300px; overflow-y: auto; margin-bottom: 30px;"></div>
+                
+                <h4 style="margin-bottom: 15px;">💰 Ödəniş Bildirişləri</h4>
+                <div style="background: rgba(255,193,7,0.2); padding: 15px; border-radius: 10px; margin-bottom: 15px; text-align: left;">
+                    <strong>📖 Ödəniş Yoxlama Təlimatı:</strong>
+                    <ol style="margin: 10px 0; padding-left: 20px; font-size: 13px;">
+                        <li><strong>TONScan linkinə keç:</strong> Aşağıda olan "TONScan-də Yoxla" düyməsini bas</li>
+                        <li><strong>Son əməliyyatları gör:</strong> Wallet-inizdə son transfer-lərə bax</li>
+                        <li><strong>Comment-i yoxla:</strong> Transfer comment-ində düzgün kod olmalıdır</li>
+                        <li><strong>Məbləği təsdiq et:</strong> Göstərilən məbləğ daxil olmalıdır</li>
+                        <li><strong>Qutu aç:</strong> Hər şey düzgündürsə "✅ Qutu Aç" düyməsini bas</li>
+                    </ol>
+                    <button class="btn-primary" onclick="window.open('https://tonscan.org/address/${TON_WALLET}', '_blank')" 
+                            style="margin-top: 10px; background: linear-gradient(135deg, #0088cc 0%, #00a8e8 100%);">
+                        🔍 TONScan-də Wallet-i Yoxla
+                    </button>
+                </div>
+                <div id="paymentNotifications" style="max-height: 300px; overflow-y: auto; margin-bottom: 30px;"></div>
+                
+                <div class="input-group">
+                    <label>İstifadəçi ID</label>
+                    <input type="text" id="adminUserId" placeholder="Telegram ID">
+                </div>
+                <div class="input-group">
+                    <label>Yeni Balans (Qızıl)</label>
+                    <input type="number" id="adminBalance" placeholder="0.00000" step="0.00001">
+                </div>
+                <button class="btn-primary" onclick="updateUserBalance()">Balans Yenilə</button>
+                
+                <h4 style="margin: 30px 0 15px;">İstifadəçilər</h4>
+                <div class="user-list" id="userList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="rewardModal">
+        <div class="modal-content">
+            <div class="reward-icon" id="rewardIcon"></div>
+            <h2 id="rewardTitle"></h2>
+            <p id="rewardText"></p>
+            <button class="close-modal" onclick="closeModal()">Bağla</button>
+        </div>
+    </div>
+
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 20px;">Ödəniş Metodu Seç</h2>
+            <div id="paymentModalContent"></div>
+            <button class="close-modal" onclick="closePaymentModal()">Ləğv Et</button>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_ID = 8197921729;
+        const BOT_TOKEN = '7341455902:AAHCXkH1R3QYk3ng5TC31dHbyIlGCQjF7ts';
+        const TON_WALLET = 'UQAs3cgBB9_Dl8KLaAqC4cuJ_K6x0TluPTgH9CqzdlzJNhxF';
+        const MIN_WITHDRAW = 3;
+        const MINING_DURATION = 30 * 24 * 60 * 60 * 1000;
+
+        const BOX_PRICES = {
+            rare: { ton: 0.015 },
+            epic: { ton: 0.1 },
+            legend: { ton: 0.5 },
+            mystery: { gold: 0.05 }
+        };
+
+        const HAMMER_TYPES = {
+            rare: [
+                { rate: 0.00001, rarity: 0.4, sellPrice: 0.0005 },
+                { rate: 0.00002, rarity: 0.3, sellPrice: 0.001 },
+                { rate: 0.00003, rarity: 0.2, sellPrice: 0.0015 },
+                { rate: 0.00004, rarity: 0.1, sellPrice: 0.002 }
+            ],
+            epic: [
+                { rate: 0.00006, rarity: 0.4, sellPrice: 0.005 },
+                { rate: 0.00007, rarity: 0.35, sellPrice: 0.007 },
+                { rate: 0.00009, rarity: 0.25, sellPrice: 0.01 }
+            ],
+            legend: [
+                { rate: 0.0001, rarity: 0.35, sellPrice: 0.05 },
+                { rate: 0.00015, rarity: 0.3, sellPrice: 0.08 },
+                { rate: 0.00033, rarity: 0.25, sellPrice: 0.15 },
+                { rate: 0.0005, rarity: 0.1, sellPrice: 0.5 }
+            ],
+            mystery: [
+                { rate: 0.000005, rarity: 1.0, sellPrice: 0.0003 }
+            ]
+        };
+
+        let gameData = {
+            users: {},
+            withdrawRequests: [],
+            paymentNotifications: []
+        };
+
+        let currentUser = {
+            id: null,
+            name: 'Qonaq',
+            goldBalance: 0,
+            aznBalance: 0,
+            miningRate: 0.00010,
+            isMining: false,
+            miningStartTime: null,
+            miningEndTime: null,
+            totalEarned: 0,
+            lastDailyBonus: 0,
+            dailyStreak: 0,
+            hammers: [],
+            lastHammerCollect: 0,
+            withdrawHistory: []
+        };
+
+        let selectedBox = null;
+
+        function initApp() {
+            if (window.Telegram && window.Telegram.WebApp) {
+                const tg = window.Telegram.WebApp;
+                tg.expand();
+                tg.ready();
+                const user = tg.initDataUnsafe?.user;
+                
+                if (user) {
+                    currentUser.id = user.id;
+                    currentUser.name = user.first_name || 'İstifadəçi';
+                    
+                    if (user.id === ADMIN_ID) {
+                        document.getElementById('adminTab').style.display = 'block';
+                    }
+                }
+            }
+
+            loadGameData();
+            updateUI();
+            updateHammerList();
+            updateLeaderboard();
+            updateWithdrawHistory();
+            checkDailyBonus();
+            if (currentUser.id === ADMIN_ID) {
+                updateAdminPanel();
+            }
+            setInterval(updateMining, 1000);
+            setInterval(autoCollectHammers, 60000);
+        }
+
+        function loadGameData() {
+            const saved = localStorage.getItem('miningGameProData');
+            if (saved) {
+                gameData = JSON.parse(saved);
+            }
+
+            if (currentUser.id) {
+                if (gameData.users[currentUser.id]) {
+                    currentUser = { ...currentUser, ...gameData.users[currentUser.id] };
+                } else {
+                    gameData.users[currentUser.id] = currentUser;
+                    saveGameData();
+                }
+            }
+        }
+
+        function saveGameData() {
+            gameData.users[currentUser.id] = currentUser;
+            localStorage.setItem('miningGameProData', JSON.stringify(gameData));
+        }
+
+        function updateUI() {
+            document.getElementById('userWelcome').textContent = `Salam, ${currentUser.name}! 🎮`;
+            document.getElementById('goldBalance').textContent = currentUser.goldBalance.toFixed(5);
+            document.getElementById('aznBalance').textContent = currentUser.aznBalance.toFixed(2);
+            document.getElementById('miningRate').textContent = currentUser.miningRate.toFixed(5);
+            document.getElementById('totalEarned').textContent = currentUser.totalEarned.toFixed(3);
+            document.getElementById('hammerCount').textContent = currentUser.hammers.length;
+            
+            const dailyRate = calculateDailyHammerRate();
+            document.getElementById('dailyHammerEarning').textContent = dailyRate.toFixed(5);
+            document.getElementById('totalDailyRate').textContent = dailyRate.toFixed(5);
+
+            const miningBtn = document.getElementById('miningBtn');
+            if (currentUser.isMining) {
+                miningBtn.textContent = 'Mining Davam edir...';
+                miningBtn.classList.add('active');
+            } else {
+                miningBtn.textContent = 'Mining Başla';
+                miningBtn.classList.remove('active');
+            }
+        }
+
+        function calculateDailyHammerRate() {
+            return currentUser.hammers
+                .filter(h => h.equipped)
+                .reduce((sum, h) => sum + h.rate, 0);
+        }
+
+        function toggleMining() {
+            if (currentUser.isMining) return;
+
+            currentUser.isMining = true;
+            currentUser.miningStartTime = Date.now();
+            currentUser.miningEndTime = Date.now() + MINING_DURATION;
+            
+            saveGameData();
+            updateUI();
+        }
+
+        function updateMining() {
+            if (!currentUser.isMining) return;
+
+            const now = Date.now();
+            const elapsed = now - currentUser.miningStartTime;
+            const total = currentUser.miningEndTime - currentUser.miningStartTime;
+            const progress = Math.min(100, (elapsed / total) * 100);
+
+            document.getElementById('miningProgress').style.width = progress + '%';
+
+            const remaining = currentUser.miningEndTime - now;
+            if (remaining <= 0) {
+                currentUser.goldBalance += currentUser.miningRate;
+                currentUser.totalEarned += currentUser.miningRate;
+                currentUser.isMining = false;
+                currentUser.miningStartTime = null;
+                currentUser.miningEndTime = null;
+                
+                saveGameData();
+                updateUI();
+                updateLeaderboard();
+                
+                showReward('⛏️', 'Mining Tamamlandı!', `+${currentUser.miningRate.toFixed(5)} qızıl`);
+            } else {
+                const days = Math.floor(remaining / (24 * 60 * 60 * 1000));
+                const hours = Math.floor((remaining % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+                const minutes = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
+                const seconds = Math.floor((remaining % (60 * 1000)) / 1000);
+                
+                document.getElementById('miningTimer').textContent = 
+                    `${days}g ${hours}s ${minutes}d ${seconds}sn`;
+            }
+        }
+
+        function showBoxPayment(boxType) {
+            selectedBox = boxType;
+            const box = BOX_PRICES[boxType];
+            
+            let content = '<div class="payment-options">';
+            
+            if (box.ton) {
+                content += `<button class="pay-btn" onclick="payWithTON()">💎 ${box.ton} TON ilə Al</button>`;
+            }
+            
+            if (box.gold) {
+                content += `<button class="pay-btn gold" onclick="payWithGold()">💰 ${box.gold} Qızıl ilə Al</button>`;
+            }
+            
+            content += '</div>';
+            
+            document.getElementById('paymentModalContent').innerHTML = content;
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function payWithTON() {
+            const box = BOX_PRICES[selectedBox];
+            const amount = box.ton;
+            
+            if (!amount) {
+                alert('Bu qutu TON ilə alına bilməz!');
+                return;
+            }
+            
+            // Telegram Mini App içində
+            if (window.Telegram && window.Telegram.WebApp) {
+                const tg = window.Telegram.WebApp;
+                
+                // TON Connect üçün məlumat hazırla
+                const amountInNano = Math.floor(amount * 1000000000); // TON-u nanoTON-a çevir
+                const comment = `Box_${selectedBox}_${currentUser.id}_${Date.now()}`;
+                
+                // Ödəniş məlumatını saxla
+                const paymentData = {
+                    userId: currentUser.id,
+                    userName: currentUser.name,
+                    boxType: selectedBox,
+                    amount: amount,
+                    currency: 'TON',
+                    wallet: TON_WALLET,
+                    timestamp: Date.now(),
+                    status: 'pending',
+                    comment: comment
+                };
+                
+                gameData.paymentNotifications.push(paymentData);
+                saveGameData();
+                
+                // Admin bildiriş göndər
+                sendPaymentNotification(paymentData);
+                
+                // TON Wallet linkini aç - Telegram daxilində açılacaq
+                const tonLink = `ton://transfer/${TON_WALLET}?amount=${amountInNano}&text=${encodeURIComponent(comment)}`;
+                const tonkeeperLink = `https://app.tonkeeper.com/transfer/${TON_WALLET}?amount=${amountInNano}&text=${encodeURIComponent(comment)}`;
+                
+                // Modal göstər
+                closePaymentModal();
+                showPaymentInstructions(tonkeeperLink, amount, comment);
+                
+            } else {
+                // Browser - direkt link
+                const amountInNano = Math.floor(amount * 1000000000);
+                const comment = `Box_${selectedBox}_${currentUser.id}_${Date.now()}`;
+                
+                const paymentData = {
+                    userId: currentUser.id,
+                    userName: currentUser.name,
+                    boxType: selectedBox,
+                    amount: amount,
+                    currency: 'TON',
+                    wallet: TON_WALLET,
+                    timestamp: Date.now(),
+                    status: 'pending',
+                    comment: comment
+                };
+                
+                gameData.paymentNotifications.push(paymentData);
+                saveGameData();
+                sendPaymentNotification(paymentData);
+                
+                const tonkeeperLink = `https://app.tonkeeper.com/transfer/${TON_WALLET}?amount=${amountInNano}&text=${encodeURIComponent(comment)}`;
+                
+                window.open(tonkeeperLink, '_blank');
+                closePaymentModal();
+                
+                showNotification('📱 Tonkeeper açıldı. Ödənişi tamamlayın və gözləyin.');
+            }
+        }
+        
+        function showPaymentInstructions(link, amount, comment) {
+            const modal = document.getElementById('rewardModal');
+            const content = document.querySelector('.modal-content');
+            
+            const amountInNano = Math.floor(amount * 1000000000);
+            const telegramWalletLink = `https://t.me/wallet?startattach=wpay_order-orderId__${TON_WALLET}_${amountInNano}_${encodeURIComponent(comment)}`;
+            
+            content.innerHTML = `
+                <div class="reward-icon">💎</div>
+                <h2>TON Ödənişi</h2>
+                <div style="text-align: left; margin: 20px 0; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+                    <p style="margin-bottom: 10px;"><strong>📍 Adres:</strong><br>
+                    <span style="font-size: 12px; word-break: break-all;">${TON_WALLET}</span></p>
+                    <p style="margin-bottom: 10px;"><strong>💰 Məbləğ:</strong> ${amount} TON</p>
+                    <p><strong>📝 Comment:</strong><br>
+                    <span style="font-size: 12px;">${comment}</span></p>
+                </div>
+                
+                <div style="background: rgba(255,193,7,0.2); padding: 15px; border-radius: 10px; margin: 15px 0; text-align: left;">
+                    <strong>⚠️ ÖNƏMLİ:</strong>
+                    <ol style="margin: 10px 0; padding-left: 20px; font-size: 14px;">
+                        <li>Aşağıdan wallet seçin</li>
+                        <li>Məbləğ və comment-i yoxlayın</li>
+                        <li>Ödənişi təsdiqləyin</li>
+                        <li>Admin yoxlayandan sonra qutunuz açılacaq (5-10 dəq)</li>
+                    </ol>
+                </div>
+                
+                <button class="btn-primary" onclick="openTelegramWallet('${TON_WALLET}', ${amount}, '${comment}')" 
+                        style="margin-bottom: 10px; background: linear-gradient(135deg, #0088cc 0%, #00a8e8 100%);">
+                    📱 Telegram Wallet
+                </button>
+                
+                <button class="btn-primary" onclick="window.open('${link}', '_blank')" 
+                        style="margin-bottom: 10px;">
+                    💎 Tonkeeper
+                </button>
+                
+                <button class="close-modal" onclick="closeModal()">Bağla</button>
+            `;
+            
+            modal.classList.add('active');
+        }
+        
+        function openTelegramWallet(address, amount, comment) {
+            const amountInNano = Math.floor(amount * 1000000000);
+            
+            if (window.Telegram && window.Telegram.WebApp) {
+                const tg = window.Telegram.WebApp;
+                
+                // Telegram Wallet üçün deep link
+                const walletUrl = `https://t.me/wallet/start?startattach=inline`;
+                
+                // Transfer linki
+                const transferData = {
+                    method: 'ton_sendTransaction',
+                    params: [{
+                        to: address,
+                        value: amountInNano.toString(),
+                        data: comment
+                    }]
+                };
+                
+                // Telegram Wallet açmaq
+                tg.openTelegramLink(`https://t.me/wallet?startapp=transfer-${address}-${amountInNano}-${encodeURIComponent(comment)}`);
+                
+                showNotification('📱 Telegram Wallet açılır...');
+            } else {
+                // Browser-də Telegram Wallet linki
+                const walletUrl = `https://t.me/wallet?startapp=transfer-${address}-${amountInNano}-${encodeURIComponent(comment)}`;
+                window.open(walletUrl, '_blank');
+                showNotification('📱 Telegram Wallet açıldı');
+            }
+        }
+
+        function payWithGold() {
+            const box = BOX_PRICES[selectedBox];
+            const amount = box.gold;
+            
+            if (currentUser.goldBalance < amount) {
+                alert('Kifayət qədər qızılınız yoxdur!');
+                return;
+            }
+            
+            currentUser.goldBalance -= amount;
+            processBoxPurchase(selectedBox);
+            closePaymentModal();
+            saveGameData();
+            updateUI();
+        }
+
+        function processBoxPurchase(boxType) {
+            const hammers = HAMMER_TYPES[boxType];
+            const randomValue = Math.random();
+            let cumulativeRarity = 0;
+            let selectedHammer = null;
+            
+            for (let hammer of hammers) {
+                cumulativeRarity += hammer.rarity;
+                if (randomValue <= cumulativeRarity) {
+                    selectedHammer = hammer;
+                    break;
+                }
+            }
+            
+            if (!selectedHammer) {
+                selectedHammer = hammers[hammers.length - 1];
+            }
+            
+            const newHammer = {
+                id: Date.now(),
+                rate: selectedHammer.rate,
+                sellPrice: selectedHammer.sellPrice,
+                equipped: false,
+                boxType: boxType,
+                createdAt: Date.now()
+            };
+            
+            currentUser.hammers.push(newHammer);
+            saveGameData();
+            updateUI();
+            updateHammerList();
+            
+            showReward('🔨', 'Çəkic Qazandınız!', 
+                `Gündəlik: ${selectedHammer.rate.toFixed(6)} qızıl\nSatış: ${selectedHammer.sellPrice.toFixed(4)} qızıl`);
+        }
+
+        function sendPaymentNotification(data) {
+            const message = `
+🔔 YENİ TON ÖDƏNİŞİ
+
+👤 İstifadəçi: ${data.userName}
+🆔 User ID: ${data.userId}
+📦 Qutu: ${data.boxType.toUpperCase()}
+💰 Məbləğ: ${data.amount} TON
+
+📝 Comment (Yoxlamaq üçün):
+${data.comment}
+
+🏦 Wallet Adresiniz:
+${data.wallet}
+
+⚡ NƏ ETMƏK LAZIMDIR:
+1. TONScan.org-da ödənişi yoxlayın
+2. Comment-də "${data.comment}" olmalıdır
+3. Məbləğ ${data.amount} TON olmalıdır
+4. Təsdiqlənərsə Admin Paneldən "Qutu Aç" basın
+
+📅 Tarix: ${new Date(data.timestamp).toLocaleString('az')}
+            `;
+            
+            // Telegram botuna mesaj göndər
+            fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: ADMIN_ID,
+                    text: message
+                })
+            }).catch(err => console.error('Bot mesaj xətası:', err));
+        }
+
+        function updateHammerList() {
+            const list = document.getElementById('hammerList');
+            
+            if (currentUser.hammers.length === 0) {
+                list.innerHTML = '<p style="text-align: center; opacity: 0.7; padding: 20px;">Hələ çəkiciniz yoxdur. Qutu açaraq çəkic qazanın!</p>';
+                return;
+            }
+            
+            list.innerHTML = currentUser.hammers
+                .sort((a, b) => b.rate - a.rate)
+                .map((hammer, index) => `
+                <div class="hammer-item">
+                    <div style="display: flex; align-items: center;">
+                        <div class="hammer-icon">🔨</div>
+                        <div class="hammer-info">
+                            <div class="hammer-name">Çəkic #${index + 1}</div>
+                            <div class="hammer-rate">📈 ${hammer.rate.toFixed(6)} qızıl/gün</div>
+                            <div style="font-size: 12px; opacity: 0.7; margin-top: 5px;">
+                                💰 Satış: ${hammer.sellPrice.toFixed(4)} qızıl
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hammer-actions">
+                        <button class="btn-small ${hammer.equipped ? 'btn-equipped' : 'btn-equip'}" 
+                                onclick="toggleEquipHammer(${hammer.id})">
+                            ${hammer.equipped ? '✅ Aktivdir' : '▶️ Aktiv Et'}
+                        </button>
+                        <button class="btn-small btn-sell" onclick="sellHammer(${hammer.id})">
+                            💰 Sat
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleEquipHammer(hammerId) {
+            const hammer = currentUser.hammers.find(h => h.id === hammerId);
+            if (!hammer) return;
+            
+            hammer.equipped = !hammer.equipped;
+            saveGameData();
+            updateUI();
+            updateHammerList();
+            
+            showNotification(hammer.equipped ? '✅ Çəkic aktivləşdirildi!' : '⏸️ Çəkic deaktiv edildi!');
+        }
+
+        function sellHammer(hammerId) {
+            const hammerIndex = currentUser.hammers.findIndex(h => h.id === hammerId);
+            if (hammerIndex === -1) return;
+            
+            const hammer = currentUser.hammers[hammerIndex];
+            
+            if (!confirm(`Bu çəkici ${hammer.sellPrice.toFixed(4)} qızıla satmaq istəyirsiniz?`)) {
+                return;
+            }
+            
+            currentUser.goldBalance += hammer.sellPrice;
+            currentUser.hammers.splice(hammerIndex, 1);
+            
+            saveGameData();
+            updateUI();
+            updateHammerList();
+            
+            showReward('💰', 'Çəkic Satıldı!', `+${hammer.sellPrice.toFixed(4)} qızıl`);
+        }
+
+        function collectDailyHammer() {
+            const now = Date.now();
+            const lastCollect = currentUser.lastHammerCollect || 0;
+            const oneDay = 24 * 60 * 60 * 1000;
+            
+            if (now - lastCollect < oneDay) {
+                const remaining = oneDay - (now - lastCollect);
+                const hours = Math.floor(remaining / (60 * 60 * 1000));
+                const minutes = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
+                alert(`${hours} saat ${minutes} dəqiqə sonra yenidən toplayın!`);
+                return;
+            }
+            
+            const dailyEarning = calculateDailyHammerRate();
+            
+            if (dailyEarning === 0) {
+                alert('Aktiv çəkiciniz yoxdur!');
+                return;
+            }
+            
+            currentUser.goldBalance += dailyEarning;
+            currentUser.totalEarned += dailyEarning;
+            currentUser.lastHammerCollect = now;
+            
+            saveGameData();
+            updateUI();
+            
+            showReward('🔨', 'Gündəlik Toplanıldı!', `+${dailyEarning.toFixed(6)} qızıl`);
+        }
+
+        function autoCollectHammers() {
+            const now = Date.now();
+            const lastCollect = currentUser.lastHammerCollect || 0;
+            const oneDay = 24 * 60 * 60 * 1000;
+            
+            if (now - lastCollect >= oneDay) {
+                const dailyEarning = calculateDailyHammerRate();
+                if (dailyEarning > 0) {
+                    currentUser.goldBalance += dailyEarning;
+                    currentUser.totalEarned += dailyEarning;
+                    currentUser.lastHammerCollect = now;
+                    saveGameData();
+                    updateUI();
+                    showNotification('🔨 Avtomatik gündəlik toplandı!');
+                }
+            }
+        }
+
+        function checkDailyBonus() {
+            const now = Date.now();
+            const lastBonus = currentUser.lastDailyBonus || 0;
+            const oneDay = 24 * 60 * 60 * 1000;
+
+            if (now - lastBonus >= oneDay) {
+                document.getElementById('dailyBonusCard').style.display = 'block';
+                const bonus = 0.00005 * (currentUser.dailyStreak + 1);
+                document.getElementById('dailyBonusText').textContent = `${bonus.toFixed(5)} 💰`;
+            } else {
+                document.getElementById('dailyBonusCard').style.display = 'none';
+            }
+        }
+
+        function claimDailyBonus() {
+            const now = Date.now();
+            const lastBonus = currentUser.lastDailyBonus || 0;
+            const oneDay = 24 * 60 * 60 * 1000;
+
+            if (now - lastBonus < oneDay) {
+                alert('Gündəlik bonusu artıq aldınız!');
+                return;
+            }
+
+            currentUser.dailyStreak++;
+            const bonus = 0.00005 * currentUser.dailyStreak;
+            currentUser.goldBalance += bonus;
+            currentUser.totalEarned += bonus;
+            currentUser.lastDailyBonus = now;
+
+            saveGameData();
+            updateUI();
+            checkDailyBonus();
+            
+            showReward('🎁', `Gün ${currentUser.dailyStreak} Bonus!`, `+${bonus.toFixed(5)} qızıl`);
+        }
+
+        function requestWithdraw() {
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const card = document.getElementById('cardNumber').value;
+
+            if (isNaN(amount) || amount < MIN_WITHDRAW) {
+                alert(`Minimum ${MIN_WITHDRAW} AZN çıxarış edə bilərsiniz!`);
+                return;
+            }
+
+            if (currentUser.aznBalance < amount) {
+                alert('Kifayət qədər balansınız yoxdur!');
+                return;
+            }
+
+            if (!card || card.length !== 16 || !/^\d+$/.test(card)) {
+                alert('Düzgün 16 rəqəmli kart nömrəsi daxil edin!');
+                return;
+            }
+
+            const withdrawData = {
+                userId: currentUser.id,
+                userName: currentUser.name,
+                amount: amount,
+                card: card,
+                date: new Date().toLocaleString('az'),
+                status: 'pending'
+            };
+
+            currentUser.aznBalance -= amount;
+            currentUser.withdrawHistory.push(withdrawData);
+            gameData.withdrawRequests.push(withdrawData);
+
+            // Adminə bildiriş göndər
+            const message = `
+🏦 YENİ ÇIXARIŞ SORĞUSU
+
+👤 İstifadəçi: ${withdrawData.userName}
+🆔 ID: ${withdrawData.userId}
+💰 Məbləğ: ${amount.toFixed(2)} AZN
+💳 Kart: ${card.slice(0,4)} **** **** ${card.slice(-4)}
+📅 Tarix: ${withdrawData.date}
+
+Ödənişi təsdiqləyin və istifadəçiyə göndərin.
+            `;
+
+            fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: ADMIN_ID,
+                    text: message,
+                    parse_mode: 'HTML'
+                })
+            }).catch(err => console.error('Bot mesaj xətası:', err));
+
+            saveGameData();
+            updateUI();
+            updateWithdrawHistory();
+
+            showReward('🏦', 'Çıxarış Sorğusu!', 
+                `${amount.toFixed(2)} AZN çıxarış sorğusu göndərildi.\nAdmin tezliklə təsdiqləyəcək.`);
+        }
+
+        function updateWithdrawHistory() {
+            const history = document.getElementById('withdrawHistory');
+            if (!history) return;
+
+            if (currentUser.withdrawHistory.length === 0) {
+                history.innerHTML = '<p style="text-align: center; opacity: 0.7;">Hələ çıxarış yoxdur</p>';
+                return;
+            }
+
+            history.innerHTML = currentUser.withdrawHistory.slice(-5).reverse().map(w => `
+                <div style="padding: 10px; background: rgba(255,255,255,0.1); border-radius: 8px; margin-bottom: 8px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span style="font-weight: bold;">${w.amount.toFixed(2)} AZN</span>
+                        <span style="color: ${w.status === 'completed' ? '#4ade80' : w.status === 'rejected' ? '#ef4444' : '#ffd700'};">
+                            ${w.status === 'completed' ? '✅' : w.status === 'rejected' ? '❌' : '⏳'}
+                        </span>
+                    </div>
+                    <div style="font-size: 12px; opacity: 0.8;">
+                        💳 ${w.card.slice(0,4)} **** ${w.card.slice(-4)} • ${w.date}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateLeaderboard() {
+            const list = document.getElementById('leaderboardList');
+            const users = Object.values(gameData.users).sort((a, b) => b.goldBalance - a.goldBalance);
+            
+            list.innerHTML = users.slice(0, 10).map((user, index) => `
+                <div class="leaderboard-item">
+                    <div class="rank">${index + 1}</div>
+                    <div class="user-info">
+                        <div style="font-weight: bold;">${user.name}</div>
+                        <div style="font-size: 14px; opacity: 0.8;">💰 ${user.goldBalance.toFixed(5)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateAdminPanel() {
+            // Çıxarış sorğuları
+            const withdrawReq = document.getElementById('withdrawRequests');
+            if (withdrawReq) {
+                const pending = gameData.withdrawRequests.filter(w => w.status === 'pending');
+                
+                if (pending.length === 0) {
+                    withdrawReq.innerHTML = '<p style="text-align: center; opacity: 0.7;">Yeni sorğu yoxdur</p>';
+                } else {
+                    withdrawReq.innerHTML = pending.map((w, i) => `
+                        <div class="user-item">
+                            <div style="flex: 1;">
+                                <div style="font-weight: bold;">${w.userName} (ID: ${w.userId})</div>
+                                <div style="font-size: 14px; margin-top: 5px;">💰 ${w.amount.toFixed(2)} AZN</div>
+                                <div style="font-size: 12px; opacity: 0.8; margin-top: 3px;">
+                                    💳 ${w.card.slice(0,4)} **** ${w.card.slice(-4)}
+                                </div>
+                                <div style="font-size: 12px; opacity: 0.7; margin-top: 3px;">📅 ${w.date}</div>
+                            </div>
+                            <div>
+                                <button class="btn-primary" style="margin-bottom: 5px; background: #4ade80;" 
+                                        onclick="approveWithdraw(${i})">✅ Təsdiq</button>
+                                <button class="btn-danger" onclick="rejectWithdraw(${i})">❌ Rədd</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // Ödəniş bildirişləri
+            const payNotif = document.getElementById('paymentNotifications');
+            if (payNotif) {
+                const pending = gameData.paymentNotifications.filter(p => p.status === 'pending');
+                
+                if (pending.length === 0) {
+                    payNotif.innerHTML = '<p style="text-align: center; opacity: 0.7;">Yeni ödəniş yoxdur</p>';
+                } else {
+                    payNotif.innerHTML = pending.map((p, i) => `
+                        <div class="user-item" style="background: rgba(255,255,255,0.2); border: 2px solid #ffd700;">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <div style="font-weight: bold; font-size: 16px;">${p.userName}</div>
+                                    <div style="background: #ffd700; color: #000; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 12px;">
+                                        GÖZLƏYİR
+                                    </div>
+                                </div>
+                                <div style="font-size: 13px; margin-top: 8px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px;">
+                                    <div style="margin-bottom: 5px;">
+                                        <strong>🆔 User ID:</strong> ${p.userId}
+                                    </div>
+                                    <div style="margin-bottom: 5px;">
+                                        <strong>📦 Qutu:</strong> <span style="color: #ffd700; font-weight: bold;">${p.boxType.toUpperCase()}</span>
+                                    </div>
+                                    <div style="margin-bottom: 5px;">
+                                        <strong>💰 Məbləğ:</strong> <span style="color: #4ade80; font-weight: bold;">${p.amount} TON</span>
+                                    </div>
+                                    <div style="margin-bottom: 5px;">
+                                        <strong>📝 Comment (Yoxla!):</strong><br>
+                                        <code style="background: rgba(0,0,0,0.5); padding: 5px 8px; border-radius: 5px; font-size: 11px; display: inline-block; margin-top: 5px; word-break: break-all;">
+                                            ${p.comment}
+                                        </code>
+                                    </div>
+                                    <div style="margin-top: 8px; font-size: 11px; opacity: 0.8;">
+                                        <strong>📅 Tarix:</strong> ${new Date(p.timestamp).toLocaleString('az')}
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+                                <button class="btn-primary" style="background: linear-gradient(135deg, #0088cc 0%, #00a8e8 100%);" 
+                                        onclick="window.open('https://tonscan.org/address/${TON_WALLET}', '_blank')">
+                                    🔍 TONScan-də Yoxla
+                                </button>
+                                <button class="btn-primary" style="background: #4ade80;" 
+                                        onclick="approvePayment(${i})">
+                                    ✅ Ödəniş OK - Qutu Aç
+                                </button>
+                                <button class="btn-danger" onclick="rejectPayment(${i})">
+                                    ❌ Ödəniş Yoxdur
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // İstifadəçilər
+            const userList = document.getElementById('userList');
+            if (userList) {
+                const users = Object.values(gameData.users);
+                userList.innerHTML = users.map(user => `
+                    <div class="user-item">
+                        <div style="flex: 1;">
+                            <div style="font-weight: bold;">${user.name}</div>
+                            <div style="font-size: 12px; opacity: 0.8;">
+                                ID: ${user.id} | 💰 ${user.goldBalance.toFixed(5)} | 🔨 ${user.hammers.length}
+                            </div>
+                        </div>
+                        <button class="btn-danger" onclick="deleteUser(${user.id})">Sil</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function approveWithdraw(index) {
+            const request = gameData.withdrawRequests.filter(w => w.status === 'pending')[index];
+            request.status = 'completed';
+            
+            const user = gameData.users[request.userId];
+            if (user) {
+                const history = user.withdrawHistory.find(h => 
+                    h.amount === request.amount && h.card === request.card && h.status === 'pending'
+                );
+                if (history) history.status = 'completed';
+            }
+
+            saveGameData();
+            updateAdminPanel();
+            showNotification('✅ Çıxarış təsdiqləndi!');
+
+            // İstifadəçiyə bildiriş göndər
+            fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: request.userId,
+                    text: `✅ Çıxarışınız təsdiqləndi!\n\n💰 Məbləğ: ${request.amount.toFixed(2)} AZN\n💳 Kart: ${request.card.slice(0,4)} **** ${request.card.slice(-4)}\n\nPul kartınıza göndərildi.`
+                })
+            });
+        }
+
+        function rejectWithdraw(index) {
+            const request = gameData.withdrawRequests.filter(w => w.status === 'pending')[index];
+            request.status = 'rejected';
+            
+            const user = gameData.users[request.userId];
+            if (user) {
+                user.aznBalance += request.amount;
+                const history = user.withdrawHistory.find(h => 
+                    h.amount === request.amount && h.card === request.card && h.status === 'pending'
+                );
+                if (history) history.status = 'rejected';
+            }
+
+            saveGameData();
+            updateAdminPanel();
+            showNotification('❌ Çıxarış rədd edildi!');
+        }
+
+        function approvePayment(index) {
+            const payment = gameData.paymentNotifications.filter(p => p.status === 'pending')[index];
+            
+            if (!confirm(`✅ ÖDƏNIŞ TƏSDİQLƏMƏ\n\nİstifadəçi: ${payment.userName}\nQutu: ${payment.boxType.toUpperCase()}\nMəbləğ: ${payment.amount} TON\n\n⚠️ TONScan-də ödənişi yoxladınız?\n⚠️ Comment düzgündür?\n⚠️ Məbləğ ödənilib?\n\nTəsdiqləsəniz qutu açılacaq!`)) {
+                return;
+            }
+            
+            payment.status = 'approved';
+            
+            const user = gameData.users[payment.userId];
+            if (user) {
+                // İstifadəçi üçün qutu açmaq
+                const tempUser = currentUser;
+                currentUser = user;
+                processBoxPurchase(payment.boxType);
+                currentUser = tempUser;
+                
+                // İstifadəçiyə bildiriş göndər
+                fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: payment.userId,
+                        text: `✅ ÖDƏNİŞİNİZ TƏSDİQLƏNDİ!\n\n📦 ${payment.boxType.toUpperCase()} qutunuz açıldı!\n🔨 Yeni çəkicinizi "Çəkiclərim" bölməsindən yoxlayın!\n\n💰 Ödəniş: ${payment.amount} TON\n📝 Comment: ${payment.comment}\n\n🎮 Oyuna davam edin və daha çox qazanın!`
+                    })
+                }).catch(err => console.error('İstifadəçiyə mesaj xətası:', err));
+            }
+
+            saveGameData();
+            updateAdminPanel();
+            showNotification(`✅ ${payment.userName} üçün ${payment.boxType.toUpperCase()} qutu açıldı!`);
+        }
+        
+        function rejectPayment(index) {
+            const payment = gameData.paymentNotifications.filter(p => p.status === 'pending')[index];
+            
+            if (!confirm(`❌ ÖDƏNİŞİ RƏDD ET?\n\nİstifadəçi: ${payment.userName}\nQutu: ${payment.boxType.toUpperCase()}\nMəbləğ: ${payment.amount} TON\n\nÖdəniş tapılmadı və ya yanlışdır?\nRədd ediləcək!`)) {
+                return;
+            }
+            
+            payment.status = 'rejected';
+            
+            // İstifadəçiyə bildiriş göndər
+            fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: payment.userId,
+                    text: `❌ ÖDƏNİŞ PROBLEMI\n\n📦 ${payment.boxType.toUpperCase()} qutu üçün ödənişiniz təsdiqlənmədi.\n\n❗ Səbəblər:\n- Ödəniş tapılmadı\n- Comment yanlışdır\n- Məbləğ düzgün deyil\n\n💡 Yenidən cəhd edin və ya dəstək ilə əlaqə saxlayın.\n\n📝 Comment: ${payment.comment}`
+                })
+            }).catch(err => console.error('İstifadəçiyə mesaj xətası:', err));
+
+            saveGameData();
+            updateAdminPanel();
+            showNotification(`❌ ${payment.userName}-ın ödənişi rədd edildi`);
+        }
+
+        function updateUserBalance() {
+            const userId = document.getElementById('adminUserId').value;
+            const balance = parseFloat(document.getElementById('adminBalance').value);
+
+            if (!userId || isNaN(balance)) {
+                alert('Düzgün məlumat daxil edin!');
+                return;
+            }
+
+            if (gameData.users[userId]) {
+                gameData.users[userId].goldBalance = balance;
+                saveGameData();
+                updateAdminPanel();
+                alert('Balans yeniləndi!');
+            } else {
+                alert('İstifadəçi tapılmadı!');
+            }
+        }
+
+        function deleteUser(userId) {
+            if (!confirm('Bu istifadəçini silmək istədiyinizdən əminsiniz?')) return;
+
+            delete gameData.users[userId];
+            saveGameData();
+            updateAdminPanel();
+            updateLeaderboard();
+        }
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(tab + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+
+            if (tab === 'admin' && currentUser.id === ADMIN_ID) {
+                updateAdminPanel();
+            }
+        }
+
+        function showReward(icon, title, text) {
+            document.getElementById('rewardIcon').textContent = icon;
+            document.getElementById('rewardTitle').textContent = title;
+            document.getElementById('rewardText').textContent = text;
+            document.getElementById('rewardModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('rewardModal').classList.remove('active');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+            selectedBox = null;
+        }
+
+        function showNotification(text) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = text;
+            document.body.appendChild(notif);
+
+            setTimeout(() => {
+                notif.remove();
+            }, 3000);
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
